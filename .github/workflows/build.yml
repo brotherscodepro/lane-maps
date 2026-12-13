@@ -1,0 +1,93 @@
+name: Pacotes de mapas
+
+on:
+  workflow_dispatch:
+    inputs:
+      regions:
+        description: 'Regiões (ex.: europe/portugal, europe, all)'
+        default: 'europe/portugal'
+  schedule:
+    - cron: '17 3 1 * *'   # todos os meses, dia 1 às 03:17 UTC: atualiza o mundo
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: p
+        run: |
+          R="${{ github.event.inputs.regions || 'all' }}"
+          python3 scripts/plan.py "$R" > plan.json
+          echo "Regiões: $(python3 -c 'import json;print(len(json.load(open("plan.json"))))')"
+          echo "matrix=$(cat plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v5
+        with: { name: plan, path: plan.json }
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        region: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pyosmium zip >/dev/null
+          df -h . | tail -1; free -g | head -2
+      - name: Gerar pacote
+        run: scripts/build_region.sh "${{ matrix.region.id }}" "${{ matrix.region.pbf }}"
+      - name: Publicar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          TAG="region-${{ matrix.region.id }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "${{ matrix.region.name }}" --notes "Pacote offline: ${{ matrix.region.path }} — dados © colaboradores do OpenStreetMap (ODbL)"
+          gh release upload "$TAG" "out/${{ matrix.region.id }}.zip" --clobber
+
+  manifest:
+    needs: [plan, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: plan }
+      - name: Manifesto
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          plan = json.load(open("plan.json"))
+          # junta ao manifesto que já existe (as regiões não geradas desta vez mantêm-se)
+          old = {}
+          try:
+              subprocess.run(["gh","release","download","manifest","-p","manifest.json","-O","old.json","--clobber"], check=True)
+              old = {r["id"]: r for r in json.load(open("old.json"))["regions"]}
+          except Exception:
+              pass
+          repo = subprocess.check_output(["gh","repo","view","--json","nameWithOwner","-q",".nameWithOwner"]).decode().strip()
+          for p in plan:
+              tag = f'region-{p["id"]}'
+              try:
+                  assets = json.loads(subprocess.check_output(["gh","release","view",tag,"--json","assets,updatedAt"]))
+              except Exception:
+                  continue
+              a = next((x for x in assets["assets"] if x["name"] == f'{p["id"]}.zip'), None)
+              if not a: continue
+              old[p["id"]] = {"id": p["id"], "name": p["name"], "path": p["path"], "iso": p["iso"],
+                              "url": f'https://github.com/{repo}/releases/download/{tag}/{p["id"]}.zip',
+                              "bytes": a["size"], "updated": a.get("updatedAt") or assets.get("updatedAt")}
+          json.dump({"version": 1, "graphhopper": "10.2", "regions": sorted(old.values(), key=lambda r: r["path"])},
+                    open("manifest.json","w"), ensure_ascii=False, indent=1)
+          PY
+          gh release view manifest >/dev/null 2>&1 || gh release create manifest --title "Manifesto" --notes "Lista de pacotes disponíveis"
+          gh release upload manifest manifest.json --clobber

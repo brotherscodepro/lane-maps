@@ -1,0 +1,11 @@
+{
+  "distance_influence": 90,
+  "priority": [
+    { "if": "!car_access", "multiply_by": "0" },
+    { "if": "road_access == DESTINATION || road_access == PRIVATE", "multiply_by": "0.1" }
+  ],
+  "speed": [
+    { "if": "true", "limit_to": "car_average_speed" },
+    { "if": "max_speed > 0", "limit_to": "max_speed * 0.95" }
+  ]
+}
