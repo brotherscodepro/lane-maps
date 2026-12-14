@@ -1,4 +1,4 @@
-# Car Launcher — pacotes de mapas offline
+# Lane Launcher — pacotes de mapas offline
 
 Pacotes por país/região gerados automaticamente a partir do OpenStreetMap, para o launcher
 funcionar sem servidores externos: rotas (GraphHopper), pesquisa de moradas, estradas,
