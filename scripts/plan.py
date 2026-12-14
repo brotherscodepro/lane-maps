@@ -6,19 +6,25 @@ Escreve em stdout um JSON [{id, name, parent, pbf, size}] para a matriz do GitHu
 Regra: cada país é uma região; países com .pbf maior do que MAX_BYTES são divididos nas
 sub-regiões da Geofabrik (recursivamente).
 """
-import json, sys, urllib.request
+import json, subprocess, sys
 
 MAX_BYTES = 1_400_000_000  # o que cabe com folga nas máquinas gratuitas do GitHub
 INDEX = "https://download.geofabrik.de/index-v1-nogeom.json"
 
+# curl com IPv4 forçado e várias tentativas: as máquinas do GitHub às vezes não têm rota IPv6
+CURL = ["curl", "-4", "-sSfL", "--retry", "6", "--retry-all-errors", "--retry-delay", "5", "--max-time", "120"]
+
 def load():
-    with urllib.request.urlopen(INDEX, timeout=60) as r:
-        return json.load(r)["features"]
+    out = subprocess.run(CURL + [INDEX], check=True, capture_output=True).stdout
+    return json.loads(out)["features"]
 
 def head_size(url):
-    req = urllib.request.Request(url, method="HEAD")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return int(r.headers.get("Content-Length", "0"))
+    out = subprocess.run(CURL + ["-I", url], check=True, capture_output=True, text=True).stdout
+    size = 0
+    for line in out.splitlines():
+        if line.lower().startswith("content-length:"):
+            size = int(line.split(":", 1)[1])
+    return size
 
 def main():
     flt = sys.argv[1] if len(sys.argv) > 1 else "all"

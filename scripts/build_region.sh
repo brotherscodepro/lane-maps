@@ -7,12 +7,12 @@ WORK="$(mktemp -d)"; OUT="$PWD/out"; mkdir -p "$OUT"
 cd "$WORK"
 
 echo "::group::Descarregar $ID"
-curl -sSfL -o region.osm.pbf "$URL"
+curl -4 -sSfL --retry 6 --retry-all-errors --retry-delay 5 -o region.osm.pbf "$URL"
 ls -la region.osm.pbf
 echo "::endgroup::"
 
 echo "::group::Grafo de rotas (GraphHopper $GH_VERSION)"
-curl -sSfL -o gh.jar "https://repo1.maven.org/maven2/com/graphhopper/graphhopper-web/${GH_VERSION}/graphhopper-web-${GH_VERSION}.jar"
+curl -4 -sSfL --retry 6 --retry-all-errors --retry-delay 5 -o gh.jar "https://repo1.maven.org/maven2/com/graphhopper/graphhopper-web/${GH_VERSION}/graphhopper-web-${GH_VERSION}.jar"
 cp "$GITHUB_WORKSPACE/config/gh-config.yml" config.yml
 cp "$GITHUB_WORKSPACE/config/car.json" car.json
 java -Xmx12g -jar gh.jar import config.yml
