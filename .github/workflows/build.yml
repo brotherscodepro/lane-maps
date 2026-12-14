@@ -38,6 +38,12 @@ jobs:
         region: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v5
+      - name: Cache do mapa (para repetições na mesma semana)
+        uses: actions/cache@v4
+        with:
+          path: pbf-cache
+          key: pbf-${{ matrix.region.id }}-${{ github.run_id }}
+          restore-keys: pbf-${{ matrix.region.id }}-
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - name: Ferramentas
