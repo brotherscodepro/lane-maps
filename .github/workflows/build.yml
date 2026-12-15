@@ -7,7 +7,7 @@ on:
         description: 'Regiões (ex.: europe/portugal, europe, all)'
         default: 'europe/portugal'
   schedule:
-    - cron: '17 3 1 * *'   # todos os meses, dia 1 às 03:17 UTC: atualiza o mundo
+    - cron: '17 3 1 * *'   # todos os meses, dia 1 às 03:17 UTC: atualiza Portugal (rotas online por omissão; offline só de reserva)
 
 permissions:
   contents: write
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v5
       - id: p
         run: |
-          R="${{ github.event.inputs.regions || 'all' }}"
+          R="${{ github.event.inputs.regions || 'europe/portugal' }}"
           python3 scripts/plan.py "$R" > plan.json
           echo "Regiões: $(python3 -c 'import json;print(len(json.load(open("plan.json"))))')"
           echo "matrix=$(cat plan.json)" >> "$GITHUB_OUTPUT"
