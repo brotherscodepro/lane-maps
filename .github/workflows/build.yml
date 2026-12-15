@@ -6,8 +6,6 @@ on:
       regions:
         description: 'Regiões (ex.: europe/portugal, europe, all)'
         default: 'europe/portugal'
-  schedule:
-    - cron: '17 3 1 * *'   # todos os meses, dia 1 às 03:17 UTC: atualiza Portugal (rotas online por omissão; offline só de reserva)
 
 permissions:
   contents: write
