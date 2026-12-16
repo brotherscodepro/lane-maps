@@ -1,4 +1,12 @@
-# Lane Launcher — pacotes de mapas offline
+# Lane Launcher — site e pacotes de mapas
+
+## Site (lanelauncher.pro)
+
+A pasta `site/` é o site público, em inglês e português (botão EN/PT; abre na língua do browser).
+Cada push para `main` que mexa em `site/` publica-o no GitHub Pages (workflow **Site**).
+Para mudar textos edita `site/index.html` (cada frase tem uma versão `lang="en"` e outra `lang="pt"`).
+
+## Pacotes de mapas offline (já não usados pela app)
 
 Pacotes por país/região gerados automaticamente a partir do OpenStreetMap, para o launcher
 funcionar sem servidores externos: rotas (GraphHopper), pesquisa de moradas, estradas,

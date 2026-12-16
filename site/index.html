@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lane Launcher: the home screen for your car</title>
+  <meta name="description" content="Lane Launcher turns an Android tablet or car radio into a clean, customizable car dashboard: navigation, music, radio, trip data and your apps in one screen.">
+  <meta name="theme-color" content="#070b14">
+  <link rel="canonical" href="https://lanelauncher.pro/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Lane Launcher">
+  <meta property="og:description" content="The home screen your car deserves. Navigation, music, radio and trip data in one screen.">
+  <meta property="og:image" content="https://lanelauncher.pro/img/home-blue.webp">
+  <meta property="og:url" content="https://lanelauncher.pro/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="fonts/poppins_700.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="lang.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0e1830"/><path d="M12.5 6 7 26M19.5 6 25 26" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"/><path d="M16 8v3M16 14.5v3.5M16 21.5v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Lane Launcher
+    </a>
+    <nav>
+      <a href="#features"><span lang="en">Features</span><span lang="pt">Funcionalidades</span></a>
+      <a href="#themes"><span lang="en">Themes</span><span lang="pt">Temas</span></a>
+      <a href="#install"><span lang="en">Install</span><span lang="pt">Instalar</span></a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en">EN</button>
+      <button type="button" data-set-lang="pt">PT</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><span lang="en">Android launcher for cars</span><span lang="pt">Launcher Android para o carro</span></span>
+      <h1>
+        <span lang="en">The home screen your <em>car</em> deserves</span>
+        <span lang="pt">O ecrã principal que o teu <em>carro</em> merece</span>
+      </h1>
+      <p class="lead">
+        <span lang="en">Lane Launcher turns an Android tablet or car radio into a clean dashboard: navigation, music, radio, trip data and your apps, all in one screen made for driving.</span>
+        <span lang="pt">O Lane Launcher transforma um tablet ou rádio Android num painel limpo: navegação, música, rádio, dados da viagem e as tuas apps, tudo num ecrã feito para conduzir.</span>
+      </p>
+      <div class="cta">
+        <span class="btn primary" aria-disabled="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.3 13.4 12l-9.8 9.7c-.4-.2-.6-.6-.6-1.1V3.4c0-.5.2-.9.6-1.1Zm10.9 10.8 2.6 2.6-11.5 6.6 8.9-9.2Zm3.9-3.9 2.9 1.7c.9.5.9 1.8 0 2.3l-2.9 1.7-2.9-2.9 2.9-2.8ZM5.6 1.7l11.5 6.6-2.6 2.6-8.9-9.2Z"/></svg>
+          <span class="two"><small><span lang="en">Coming soon to</span><span lang="pt">Brevemente no</span></small>Google Play</span>
+        </span>
+        <a class="btn" href="#features"><span lang="en">See what it does</span><span lang="pt">Ver o que faz</span></a>
+      </div>
+
+      <div class="device" id="themes">
+        <div class="screen">
+          <img id="heroShot" src="img/home-blue.webp" width="1600" height="1000"
+               alt="Lane Launcher home screen with music, car and speed panels">
+        </div>
+      </div>
+      <div class="swatches" role="group" aria-label="Interface colour">
+        <span><span lang="en">Try a colour:</span><span lang="pt">Experimenta uma cor:</span></span>
+        <button class="swatch" style="background:#3b9bff" data-shot="blue"   data-color="#3b9bff" aria-label="Blue" aria-pressed="true"></button>
+        <button class="swatch" style="background:#22c55e" data-shot="green"  data-color="#22c55e" aria-label="Green"></button>
+        <button class="swatch" style="background:#ff8a1f" data-shot="orange" data-color="#ff8a1f" aria-label="Orange"></button>
+        <button class="swatch" style="background:#ff4d5e" data-shot="red"    data-color="#ff4d5e" aria-label="Red"></button>
+        <button class="swatch" style="background:#9b6bff" data-shot="purple" data-color="#9b6bff" aria-label="Purple"></button>
+        <button class="swatch" style="background:#f5c400" data-shot="yellow" data-color="#f5c400" aria-label="Yellow"></button>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><b><span lang="en">Free</span><span lang="pt">Grátis</span></b>
+          <span lang="en">Standard theme, with your choice of colour and light or dark mode.</span>
+          <span lang="pt">Tema Standard, com a cor à tua escolha e modo claro ou escuro.</span></div>
+        <div class="fact"><b>16</b>
+          <span lang="en">languages, with date, time and number formats for each country.</span>
+          <span lang="pt">idiomas, com datas, horas e números no formato de cada país.</span></div>
+        <div class="fact"><b>Android 8+</b>
+          <span lang="en">Tablets and Android car radios, built for 1024×600 and 1280×720 screens.</span>
+          <span lang="pt">Tablets e rádios Android de carro, pensado para ecrãs 1024×600 e 1280×720.</span></div>
+        <div class="fact"><b><span lang="en">No account</span><span lang="pt">Sem conta</span></b>
+          <span lang="en">No sign-up, no ads, no tracking. Your settings stay on your device.</span>
+          <span lang="pt">Sem registo, sem anúncios, sem rastreio. As definições ficam no teu aparelho.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="tag"><span lang="en">Features</span><span lang="pt">Funcionalidades</span></span>
+        <h2><span lang="en">Everything you need on the road, one tap away</span><span lang="pt">Tudo o que precisas na estrada, a um toque</span></h2>
+        <p><span lang="en">Big buttons, clear panels and a bottom bar that is always there. Designed to be read at a glance.</span>
+           <span lang="pt">Botões grandes, painéis claros e uma barra em baixo sempre à mão. Feito para se ler num relance.</span></p>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <div class="shot"><img src="img/home-blue.webp" loading="lazy" width="1600" height="1000" alt="Home screen"></div>
+          <div>
+            <span class="tag"><span lang="en">Home</span><span lang="pt">Início</span></span>
+            <h3><span lang="en">A living dashboard</span><span lang="pt">Um painel vivo</span></h3>
+            <p><span lang="en">The home screen greets you with your car, what is playing and your speed, over scenery that follows the real time of day and the weather outside.</span>
+               <span lang="pt">O ecrã inicial recebe-te com o teu carro, o que está a tocar e a velocidade, sobre uma paisagem que acompanha a hora do dia e o tempo lá fora.</span></p>
+            <ul>
+              <li><span lang="en">Day, golden hour, night and rain scenery</span><span lang="pt">Paisagem de dia, fim de tarde, noite e chuva</span></li>
+              <li><span lang="en">Live speed from GPS and today's distance</span><span lang="pt">Velocidade em tempo real pelo GPS e distância de hoje</span></li>
+              <li><span lang="en">Destination and weather always in view</span><span lang="pt">Destino e tempo sempre à vista</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="shot"><img src="img/navigation.webp" loading="lazy" width="1600" height="1000" alt="Navigation screen"></div>
+          <div>
+            <span class="tag"><span lang="en">Navigation</span><span lang="pt">Navegação</span></span>
+            <h3><span lang="en">Maps and routes built in</span><span lang="pt">Mapa e rotas integrados</span></h3>
+            <p><span lang="en">Search for a place, get a route and follow it on the map, with your speed on the side. Prefer another app? Google Maps and Waze open with one tap.</span>
+               <span lang="pt">Procura um local, calcula a rota e segue-a no mapa, com a velocidade ao lado. Preferes outra app? O Google Maps e o Waze abrem com um toque.</span></p>
+            <ul>
+              <li><span lang="en">Address and place search</span><span lang="pt">Pesquisa de moradas e locais</span></li>
+              <li><span lang="en">Dark map that is easy on the eyes at night</span><span lang="pt">Mapa escuro que não cansa à noite</span></li>
+              <li><span lang="en">Free drive mode when you have no destination</span><span lang="pt">Modo condução livre quando não tens destino</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="shot"><img src="img/music.webp" loading="lazy" width="1600" height="1000" alt="Music screen"></div>
+          <div>
+            <span class="tag"><span lang="en">Music and radio</span><span lang="pt">Música e rádio</span></span>
+            <h3><span lang="en">Your music, and thousands of radio stations</span><span lang="pt">A tua música e milhares de rádios</span></h3>
+            <p><span lang="en">Control Spotify, YouTube Music or any player straight from the home screen. Or switch to Radio and listen to stations from your country and around the world.</span>
+               <span lang="pt">Controla o Spotify, o YouTube Music ou qualquer leitor a partir do ecrã inicial. Ou passa para Rádio e ouve estações do teu país e do mundo inteiro.</span></p>
+            <ul>
+              <li><span lang="en">Play, pause and skip for any music app</span><span lang="pt">Tocar, pausar e saltar em qualquer app de música</span></li>
+              <li><span lang="en">Internet radio with search and favourites</span><span lang="pt">Rádio pela internet com pesquisa e favoritos</span></li>
+              <li><span lang="en">Keeps playing in the background</span><span lang="pt">Continua a tocar em segundo plano</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="shot"><img src="img/car.webp" loading="lazy" width="1600" height="1000" alt="My car screen"></div>
+          <div>
+            <span class="tag"><span lang="en">My car</span><span lang="pt">O meu carro</span></span>
+            <h3><span lang="en">Your car, your trip</span><span lang="pt">O teu carro, a tua viagem</span></h3>
+            <p><span lang="en">Pick the car that looks like yours and see your current trip: distance, driving time, average and top speed, measured by GPS.</span>
+               <span lang="pt">Escolhe o carro mais parecido com o teu e vê a viagem atual: distância, tempo a conduzir, velocidade média e máxima, medidas pelo GPS.</span></p>
+            <ul>
+              <li><span lang="en">Several car models to choose from</span><span lang="pt">Vários modelos de carro à escolha</span></li>
+              <li><span lang="en">Trip computer that you can restart anytime</span><span lang="pt">Computador de viagem que podes recomeçar quando quiseres</span></li>
+              <li><span lang="en">Fuel, engine and battery from an OBD-II adapter</span><span lang="pt">Combustível, motor e bateria por adaptador OBD-II</span>
+                <span class="soon"><span lang="en">soon</span><span lang="pt">em breve</span></span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="gallery">
+        <figure><img src="img/phone-sm.webp" loading="lazy" width="800" height="500" alt="Phone screen">
+          <figcaption><span lang="en">Phone: big dial pad and your contacts</span><span lang="pt">Telefone: teclado grande e os teus contactos</span></figcaption></figure>
+        <figure><img src="img/apps-sm.webp" loading="lazy" width="800" height="500" alt="Apps screen">
+          <figcaption><span lang="en">Apps: every app on your device, one tap away</span><span lang="pt">Apps: todas as apps do aparelho, a um toque</span></figcaption></figure>
+        <figure><img src="img/settings-sm.webp" loading="lazy" width="800" height="500" alt="Settings screen">
+          <figcaption><span lang="en">Settings: colours, light or dark, language and more</span><span lang="pt">Definições: cores, claro ou escuro, idioma e mais</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="tag"><span lang="en">Get started</span><span lang="pt">Começar</span></span>
+        <h2><span lang="en">Ready in under a minute</span><span lang="pt">Pronto em menos de um minuto</span></h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h4><span lang="en">Install the app</span><span lang="pt">Instala a app</span></h4>
+          <p><span lang="en">On your Android tablet or car radio (Android 8 or newer).</span><span lang="pt">No teu tablet ou rádio Android (Android 8 ou mais recente).</span></p>
+        </div>
+        <div class="step">
+          <h4><span lang="en">Press Home</span><span lang="pt">Carrega em Início</span></h4>
+          <p><span lang="en">Android asks which home app to use. Pick Lane Launcher and tap “Always”.</span><span lang="pt">O Android pergunta que ecrã inicial usar. Escolhe Lane Launcher e toca em “Sempre”.</span></p>
+        </div>
+        <div class="step">
+          <h4><span lang="en">Make it yours</span><span lang="pt">Personaliza</span></h4>
+          <p><span lang="en">Choose your colour, your car and your language in Settings. That's it.</span><span lang="pt">Escolhe a cor, o carro e o idioma nas Definições. E já está.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="tag">FAQ</span>
+        <h2><span lang="en">Questions</span><span lang="pt">Perguntas</span></h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary><span lang="en">Is Lane Launcher free?</span><span lang="pt">O Lane Launcher é grátis?</span></summary>
+          <p><span lang="en">Yes. The Standard theme is free, with six interface colours and light or dark mode. Extra premium themes may come later.</span>
+             <span lang="pt">Sim. O tema Standard é grátis, com seis cores de interface e modo claro ou escuro. Mais tarde poderão chegar temas premium.</span></p>
+        </details>
+        <details>
+          <summary><span lang="en">Which devices does it work on?</span><span lang="pt">Em que aparelhos funciona?</span></summary>
+          <p><span lang="en">Android tablets and Android car radios (head units) with Android 8.0 or newer, in landscape. It is designed for 1024×600 and 1280×720 radio screens and also looks great on larger tablets.</span>
+             <span lang="pt">Tablets Android e rádios de carro Android com Android 8.0 ou mais recente, na horizontal. Foi pensado para ecrãs de rádio 1024×600 e 1280×720 e fica ótimo em tablets maiores.</span></p>
+        </details>
+        <details>
+          <summary><span lang="en">Does navigation work offline?</span><span lang="pt">A navegação funciona sem internet?</span></summary>
+          <p><span lang="en">No. The built-in maps and routes need a data connection. If you need offline navigation, Lane Launcher opens Google Maps or Waze with one tap.</span>
+             <span lang="pt">Não. O mapa e as rotas integrados precisam de dados móveis. Se precisares de navegação offline, o Lane Launcher abre o Google Maps ou o Waze com um toque.</span></p>
+        </details>
+        <details>
+          <summary><span lang="en">Can it read data from my car?</span><span lang="pt">Consegue ler dados do meu carro?</span></summary>
+          <p><span lang="en">Support for ELM327 Bluetooth OBD-II adapters is coming soon. Until then, fuel, engine and battery show demo values, while speed and trip data come from GPS.</span>
+             <span lang="pt">O suporte para adaptadores OBD-II Bluetooth ELM327 chega em breve. Até lá, combustível, motor e bateria mostram valores de demonstração, e a velocidade e a viagem vêm do GPS.</span></p>
+        </details>
+        <details>
+          <summary><span lang="en">How do I go back to my old home screen?</span><span lang="pt">Como volto ao ecrã inicial antigo?</span></summary>
+          <p><span lang="en">Open Android Settings → Apps → Default apps → Home app, and choose the one you had before.</span>
+             <span lang="pt">Abre as Definições do Android → Apps → Apps predefinidas → App inicial, e escolhe a que tinhas antes.</span></p>
+        </details>
+        <details>
+          <summary><span lang="en">Which languages are available?</span><span lang="pt">Que idiomas existem?</span></summary>
+          <p>English, Português (Portugal), Português (Brasil), Español, Français, Deutsch, Italiano, Nederlands, Polski, Русский, Türkçe, Bahasa Indonesia, हिन्दी, 日本語, 한국어, 简体中文.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Brothers Code · Lane Launcher</span>
+    <div class="links">
+      <a href="privacy.html"><span lang="en">Privacy policy</span><span lang="pt">Política de privacidade</span></a>
+      <span><span lang="en">Map data</span><span lang="pt">Dados do mapa</span> © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Colour picker: swaps the screenshot and the site's accent colour
+  const shot = document.getElementById("heroShot");
+  const swatches = document.querySelectorAll(".swatch");
+  const preload = [];
+  swatches.forEach(b => {
+    const img = new Image(); img.src = `img/home-${b.dataset.shot}.webp`; preload.push(img);
+    b.addEventListener("click", () => {
+      swatches.forEach(s => s.setAttribute("aria-pressed", s === b));
+      shot.style.opacity = 0;
+      setTimeout(() => { shot.src = `img/home-${b.dataset.shot}.webp`; shot.style.opacity = 1; }, 220);
+      const c = b.dataset.color;
+      document.documentElement.style.setProperty("--accent", c);
+      document.documentElement.style.setProperty("--accent-soft", c + "2e");
+    });
+  });
+</script>
+</body>
+</html>
