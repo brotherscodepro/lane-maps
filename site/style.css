@@ -39,7 +39,8 @@ a { color: inherit; }
 }
 .top .wrap { display: flex; align-items: center; gap: 24px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
-.brand svg { width: 32px; height: 32px; }
+.brand img { width: 32px; height: 32px; border-radius: 8px; }
+.brand-accent { color: #12f2ec; }
 .top nav { display: flex; gap: 22px; margin-left: auto; }
 .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
 .top nav a:hover { color: var(--text); }
