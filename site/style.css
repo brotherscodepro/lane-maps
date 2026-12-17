@@ -189,10 +189,10 @@ html[lang="en"] [lang="pt"], html[lang="pt"] [lang="en"] { display: none !import
   .swatches { gap: 12px; margin-top: 22px; }
   .swatches > span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
   .swatch { width: 32px; height: 32px; }
-  .facts { gap: 12px; margin-top: 44px; }
-  .fact { padding: 16px; }
-  .fact b { font-size: 1.25rem; margin-bottom: 4px; }
-  .fact > span { font-size: .84rem; line-height: 1.45; display: block; }
+  .facts { grid-template-columns: 1fr; gap: 10px; margin-top: 40px; }
+  .fact { padding: 16px 20px; }
+  .fact b { font-size: 1.2rem; margin-bottom: 2px; }
+  .fact > span { font-size: .92rem; line-height: 1.5; display: block; }
   section { padding: 50px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
