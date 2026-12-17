@@ -1,0 +1,9 @@
+ErrorDocument 404 /404.html
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType font/ttf "access plus 1 year"
+  ExpiresByType text/css "access plus 7 days"
+</IfModule>
+AddType image/webp .webp
+AddType font/ttf .ttf
