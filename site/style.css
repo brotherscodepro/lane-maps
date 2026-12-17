@@ -39,7 +39,7 @@ a { color: inherit; }
 }
 .top .wrap { display: flex; align-items: center; gap: 24px; height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
-.brand img { width: 32px; height: 32px; border-radius: 8px; }
+.brand img { width: 34px; height: 34px; }
 .brand-accent { color: #12f2ec; }
 .top nav { display: flex; gap: 22px; margin-left: auto; }
 .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
@@ -91,7 +91,7 @@ h1 em { font-style: normal; color: var(--accent); transition: color .4s; }
 .device .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .45s; }
 
 .swatches { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 26px; flex-wrap: wrap; }
-.swatches span { color: var(--muted); font-size: .9rem; margin-right: 4px; }
+.swatches > span { color: var(--muted); font-size: .9rem; margin-right: 4px; }
 .swatch {
   width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 3px solid transparent;
   outline: 2px solid transparent; transition: transform .15s, outline-color .2s;
@@ -103,7 +103,7 @@ h1 em { font-style: normal; color: var(--accent); transition: color .4s; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 70px auto 20px; }
 .fact { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: left; }
 .fact b { display: block; font-size: 1.6rem; color: var(--accent); transition: color .4s; line-height: 1.2; }
-.fact span { color: var(--muted); font-size: .92rem; }
+.fact > span { color: var(--muted); font-size: .92rem; }
 
 /* ---------- features ---------- */
 section { padding: 70px 0; }
@@ -184,5 +184,15 @@ html[lang="en"] [lang="pt"], html[lang="pt"] [lang="en"] { display: none !import
   .device { padding: 8px; border-radius: 22px; }
   .device .screen { border-radius: 15px; }
   .hero { padding-top: 50px; }
+}
+@media (max-width: 600px) {
+  .swatches { gap: 12px; margin-top: 22px; }
+  .swatches > span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+  .swatch { width: 32px; height: 32px; }
+  .facts { gap: 12px; margin-top: 44px; }
+  .fact { padding: 16px; }
+  .fact b { font-size: 1.25rem; margin-bottom: 4px; }
+  .fact > span { font-size: .84rem; line-height: 1.45; display: block; }
+  section { padding: 50px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
