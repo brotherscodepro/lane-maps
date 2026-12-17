@@ -3,7 +3,7 @@
 ## Site (lanelauncher.pro)
 
 A pasta `site/` é o site público, em inglês e português (botão EN/PT; abre na língua do browser).
-Cada push para `main` que mexa em `site/` publica-o no GitHub Pages (workflow **Site**).
+Está alojado na Hostinger: para atualizar, carrega o conteúdo de `site/` (ou o ZIP) para a pasta `public_html` no Gestor de ficheiros do hPanel.
 Para mudar textos edita `site/index.html` (cada frase tem uma versão `lang="en"` e outra `lang="pt"`).
 
 ## Pacotes de mapas offline (já não usados pela app)
