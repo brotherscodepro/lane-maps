@@ -4,6 +4,14 @@
 
 A pasta `site/` é o site público, em inglês e português (botão EN/PT; abre na língua do browser).
 Está alojado na Hostinger: para atualizar, carrega o conteúdo de `site/` (ou o ZIP) para a pasta `public_html` no Gestor de ficheiros do hPanel.
+A página inicial é uma cena 3D (WebGL, com o three.js guardado em `site/lib/`, sem passo de compilação):
+- `scene.js`: a estrada, o tablet e o resto da cena; cada secção `data-pose` do HTML tem a sua pose em `poses`.
+- `vehicles.js`: o carro em 3D do mapa, igual ao da app.
+- `home.css`: estilo da página inicial (`style.css` serve a política de privacidade e a página 404).
+- `img/3d/`: capturas da app em PT e EN, e os carros. Para trocar uma captura, substitui `<ecrã>-pt.webp` e `<ecrã>-en.webp` com a mesma proporção (16:10).
+- Sem WebGL, a página mostra as capturas como imagens normais.
+
+Depois de mudar `home.css` ou `scene.js`, sobe o `?v=` em `index.html` e limpa a cache da CDN no hPanel.
 Para mudar textos edita `site/index.html` (cada frase tem uma versão `lang="en"` e outra `lang="pt"`).
 
 ## Pacotes de mapas offline (já não usados pela app)
