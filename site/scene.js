@@ -44,11 +44,11 @@ const GLOW = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: 
 
 const loader = new THREE.TextureLoader();
 const cache = new Map();
-function texture(url, done) {
+function texture(url, premultiply = false) {
   if (cache.has(url)) return cache.get(url);
-  const t = loader.load(url, () => { t.ready = true; done?.(t); wake(); });
+  const t = loader.load(url, () => { t.ready = true; wake(); });
   t.anisotropy = min(8, renderer.capabilities.getMaxAnisotropy());
-  t.generateMipmaps = true;
+  t.generateMipmaps = true; t.premultiplyAlpha = premultiply;
   cache.set(url, t);
   return t;
 }
@@ -119,6 +119,8 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 300, 40, 150).rotateX
     float cx = x - uCar.x, cz = vP.z - uCar.y;                         // light thrown by our car
     float beam = smoothstep(1.5, -5., cz) * exp(-pow(cx / (1.3 + max(0.,-cz)*.13), 2.)) * exp(cz*.045);
     col += (vec3(.55,.70,1.) * beam * .30 + vec3(1.,.05,.09) * (.34 + uCar.w*.8) * exp(-(cx*cx*.5 + pow(cz - 2.1, 2.)*.4))) * uCar.z;
+    float lane = smoothstep(.92 + fwidth(x), .92 - fwidth(x), ax) * smoothstep(6.5, 1.5, cz) * uCar.z;   // our lane, painted like on the Home screen
+    col = mix(col, uAccent * (.82 + .10*exp(cz*.05)), lane);
     col *= 1. - .85 * uCar.z * exp(-(pow(cx/1.05, 6.) + pow(cz/.55, 4.)));
     float r = length(vP.xz - uPulse.xy);                               // sound waves
     float w = fract(r*.32 - uTime*.55); col += uAccent * uPulse.z * smoothstep(.72, 1., w) * exp(-r*.16) * .8;
@@ -222,35 +224,35 @@ const shell = new THREE.Mesh(new THREE.ExtrudeGeometry(outline(3.4, 2.2, .15), {
 tablet.add(shell);
 
 const LAYER_VS = `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
-// the home screenshot (2560 × 1600) cut into its real panels: x0, y0, x1, y1, corner, depth, flight direction
-const PANELS = [
-  [48, 152, 848, 1176, 56, .55, [-5, 2, 3]], [48, 1208, 848, 1358, 48, .95, [-5, -3, 4]], [880, 152, 1680, 1358, 56, .30, [0, 6, 2]],
-  [1712, 152, 2512, 1358, 56, .75, [6, 1, 3]], [48, 1392, 2512, 1566, 86, 1.25, [0, -5, 5]],
+// The Home screen in two pictures: the road and map at the back, and what floats over them (transparent).
+// Each floating piece: x0, y0, x1, y1 on a 1280 × 800 screen, corner (0 = no card, only its outline), depth, flight direction
+const PIECES = [
+  [30, 40, 270, 212, 0, .45, [-5, 3, 3]], [104, 454, 376, 658, 0, .7, [-3, -2, 6]], [590, 28, 970, 110, 24, .62, [2, 5, 3]],
+  [988, 28, 1184, 88, 30, .85, [5, 4, 4]], [1196, 28, 1252, 84, 28, 1.1, [7, 3, 4]], [0, 720, 1280, 800, 30, .5, [0, -5, 5]],
 ];
-const homeMap = { value: null };
+const homeBack = { value: null }, homeTop = { value: null };
 const base = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), mat(LAYER_VS, TINT + `
   varying vec2 vQ; uniform sampler2D uMap; uniform float uFade;
   void main(){ vec2 u = vQ / vec2(3.2, 2.) + .5; float a = smoothstep(.004, -.004, rbox(vQ, vec2(1.6,1.), .06));
-    vec3 c = u.y > .912 ? tint(texture2D(uMap, u).rgb, 1.) : vec3(.006,.014,.034) + uAccent*.05*u.y;
-    gl_FragColor = vec4(c, a * uFade); }`, { transparent: true, uniforms: { uMap: homeMap, uFade, uTint } }));
+    vec3 c = texture2D(uMap, u).rgb; c = tint(c, smoothstep(.25, .45, c.b - c.r));     // only the lane and the route change colour
+    gl_FragColor = vec4(c, a * uFade); }`, { transparent: true, uniforms: { uMap: homeBack, uFade, uTint } }));
 base.position.z = .056;
 tablet.add(base);
-const layers = PANELS.map(([x0, y0, x1, y1, r, depth, from], i) => {
-  const w = (x1 - x0) / 800, h = (y1 - y0) / 800;
+const layers = PIECES.map(([x0, y0, x1, y1, r, depth, from]) => {
+  const w = (x1 - x0) / 400, h = (y1 - y0) / 400;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w + .12, h + .12), mat(LAYER_VS, TINT + `
-    varying vec2 vQ; uniform sampler2D uMap; uniform vec4 uRect; uniform vec2 uHalf; uniform float uFade, uA, uR, uLift, uPhoto;
+    varying vec2 vQ; uniform sampler2D uMap; uniform vec4 uRect; uniform vec2 uHalf; uniform float uFade, uA, uR, uLift;
     void main(){
-      float d = rbox(vQ, uHalf, uR), a = smoothstep(.004, -.004, d);
-      vec2 u = mix(uRect.xy, uRect.zw, vQ / uHalf * .5 + .5);
-      float keep = mix(1., max(smoothstep(-.03, -.012, d), step(vQ.y, -uHalf.y + .33)), uPhoto);
-      vec3 c = tint(texture2D(uMap, u).rgb, keep);
-      float halo = exp(-max(d, 0.)*48.) * (1. - a) * (.35 + .65*uLift);
-      gl_FragColor = vec4(mix(uAccent, c, a), max(a, halo * .75) * uFade * uA); }`, {
+      float d = rbox(vQ, uHalf, uR), a = smoothstep(.004, -.004, d), card = step(.001, uR);
+      vec4 t = texture2D(uMap, mix(uRect.xy, uRect.zw, vQ / uHalf * .5 + .5));         // premultiplied, so edges stay clean
+      vec3 c = t.rgb / max(t.a, .001); c = tint(c, smoothstep(.25, .45, c.b - c.r));
+      float glow = exp(-max(d, 0.)*48.) * (1. - a) * .75 * card * uLift;
+      gl_FragColor = vec4(mix(uAccent, c, a), max(a * t.a, glow) * uFade * uA); }`, {
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uMap: homeMap, uFade, uTint, uA: { value: 1 }, uLift: { value: 0 }, uPhoto: { value: i === 2 ? 1 : 0 }, uR: { value: r / 800 }, uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
-      uRect: { value: new THREE.Vector4(x0 / 2560, 1 - y1 / 1600, x1 / 2560, 1 - y0 / 1600) } },
+    uniforms: { uMap: homeTop, uFade, uTint, uA: { value: 1 }, uLift: { value: 0 }, uR: { value: r / 400 }, uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
+      uRect: { value: new THREE.Vector4(x0 / 1280, 1 - y1 / 800, x1 / 1280, 1 - y0 / 800) } },
   }));
-  m.userData = { x: (x0 + x1) / 1600 - 1.6, y: 1 - (y0 + y1) / 1600, depth, from };
+  m.userData = { x: (x0 + x1) / 800 - 1.6, y: 1 - (y0 + y1) / 800, depth, from };
   m.renderOrder = 10 + depth * 10;
   tablet.add(m);
   return m;
@@ -444,9 +446,10 @@ const POSE = {
 const side = (x, y, z = 0) => tall ? [0, y + .75, z] : [x, y, z];
 const poses = {
   hero: h => ({ t: side(2.2, 2.3), r: [-.05, -.42 + h * .2, .015], x: .16, s: tall ? 1 : 1.14, k: [0, -70] }),
-  panel: h => ({ t: tall ? [.42, 3.1, -.3] : [2.2, 2.25, -.3], r: [.14, lerp(-.92, -.5, h), .03], x: 1.35 * smooth(-.1, .35, h), s: tall ? .86 : 1.02, k: [0, -70], spd: .5 }),
+  panel: h => ({ t: tall ? [.42, 3.1, -.3] : [2.2, 2.25, -.3], r: [.14, lerp(-.92, -.5, h), .03], x: 1.1 * smooth(-.1, .35, h), s: tall ? .86 : 1.02, k: [0, -70], spd: .5 }),
+  // the car on the tablet lands exactly over the car on the road, then the tablet fades away
   drive: h => ({
-    c: [0, 2.35, 8.5], l: [0, tall ? 1.1 : 2, -6], t: h < .2 ? [-1.04 * fit, 2.12, 8.25] : [0, -5, -2], a: 1 - smooth(0, .1, h), k: [sin(h * 9) * .12, tall ? .2 : 1.4], spd: 1.3 + h,
+    c: [0, 2.35, 8.5], l: [0, tall ? 1.1 : 2, -6], t: h < .2 ? [fit, 2.35 - .035 * fit, 8.5 - (tall ? 2.38 : 2.045) * fit] : [0, -5, -2], a: 1 - smooth(0, .1, h), k: [sin(h * 9) * .12, tall ? .2 : 1.4], spd: 1.3 + h,
   }),
   city: h => ({
     c: [0, 3.9, 8], l: tall ? [0, .6, 0] : [.2, 1.6, 0], t: tall ? [0, 1.75, .2] : [2.05, 1.35, .2], r: [-1.12, 0, lerp(-.55, .3, h)], s: tall ? 1 : 1.18, k: [0, -70], city: smooth(.02, .5, h), spd: .5, trip: smooth(.3, 1, h),
@@ -480,12 +483,18 @@ function resize() {
 }
 let dprCap = 2;
 
-function use(name) { return texture(`img/3d/${name}-${lang}.webp`); }
+function use(name) { return texture(`img/3d/${name}-${lang}.webp?v=2`); }   // raise v when a screenshot changes: browsers keep them for days
 function setLang() {
   const l = document.documentElement.lang === "pt" ? "pt" : "en";
   if (l === lang) return;
   lang = l;
-  const t = use("home"); if (t.ready) homeMap.value = t; else { const f = () => t.ready ? (homeMap.value = t, wake()) : setTimeout(f, 60); f(); }
+  const back = texture("img/3d/home-back.webp"), top = texture(`img/3d/home-top-${l}.webp`, true);
+  const show = () => {
+    if (lang !== l) return;
+    if (!back.ready || !top.ready) return void setTimeout(show, 60);
+    homeBack.value = back; homeTop.value = top; wake();
+  };
+  show();
   current = ""; screen.material.uniforms.uA.value = null;
   if (warm) loadRest();
   wake();
@@ -558,19 +567,20 @@ function draw(now) {
   const kick = camera.fov + boost * 9; camera.projectionMatrix.makePerspective(...lens(kick)); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
   /* tablet */
-  if (homeMap.value) intro += dt;
+  if (homeTop.value) intro += dt;
   const s = p.s * fit, bob = still ? 0 : sin(T * .9) * .035;
-  tablet.visible = p.a > .01 && p.t[1] < 10 && homeMap.value != null;
+  tablet.visible = p.a > .01 && p.t[1] < 10 && homeTop.value != null;
   tablet.position.set(p.t[0], p.t[1] + bob, p.t[2]); tablet.scale.setScalar(s);
   tablet.rotation.set(p.r[0] + pointer.sy * .10, p.r[1] + pointer.sx * .16 + (still ? 0 : sin(T * .6) * .02), p.r[2]);
   uFade.value = p.a * smooth(0, .5, intro);
+  shell.material.depthWrite = base.material.depthWrite = p.a > .995;     // while it fades, what is behind shows through
   glass.material.uniforms.uSlide.value = sin(p.r[1]) * 1.6 + pointer.sx * .6;
 
   const want = SCREEN[go < .5 ? c.id : chapters[i + 1].id] || "home";
   if (want !== current) {
     const u = screen.material.uniforms;
-    const t = want === "home" ? homeMap.value : use(want);
-    if (t && (t.ready || want === "home")) { u.uA.value = u.uB.value || t; u.uB.value = t; wipe = current && !still ? 0 : 1; current = want; }
+    const t = use(want);
+    if (t.ready) { u.uA.value = u.uB.value || t; u.uB.value = t; wipe = current && !still ? 0 : 1; current = want; }
   }
   wipe = min(1, wipe + dt * 1.6);
   screen.material.uniforms.uMix.value = wipe;

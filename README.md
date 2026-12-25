@@ -8,7 +8,7 @@ A página inicial é uma cena 3D (WebGL, com o three.js guardado em `site/lib/`,
 - `scene.js`: a estrada, o tablet e o resto da cena; cada secção `data-pose` do HTML tem a sua pose em `poses`.
 - `vehicles.js`: o carro em 3D do mapa, igual ao da app.
 - `home.css`: estilo da página inicial (`style.css` serve a política de privacidade e a página 404).
-- `img/3d/`: capturas da app em PT e EN, e os carros. Para trocar uma captura, substitui `<ecrã>-pt.webp` e `<ecrã>-en.webp` com a mesma proporção (16:10).
+- `img/3d/`: capturas da app em PT e EN, e os carros. Para trocar uma captura, substitui `<ecrã>-pt.webp` e `<ecrã>-en.webp` com a mesma proporção (16:10). O Início flutuante usa três imagens: `home-back.webp` (estrada e mapa, sem texto da app) e `home-top-pt.webp` / `home-top-en.webp` (velocidade, carro, cartões e barra, com fundo transparente); as posições das peças estão em `PIECES`, no `scene.js`.
 - Sem WebGL, a página mostra as capturas como imagens normais.
 
 Depois de mudar `home.css` ou `scene.js`, sobe o `?v=` em `index.html` e limpa a cache da CDN no hPanel.
