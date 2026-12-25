@@ -131,9 +131,9 @@
     <div class="pin">
       <div class="copy">
         <h2><span lang="en">Change the colour, change the trip</span><span lang="pt">Muda a cor, muda a viagem</span></h2>
-        <p><span lang="en">Six interface colours, light or dark, and official themes such as Neon Coast that recolour the map too. Try them on this page.</span><span lang="pt">Seis cores de interface, claro ou escuro, e temas oficiais como o Neon Coast, que pinta também o mapa. Experimenta aqui na página.</span></p>
+        <p><span lang="en">Six interface colours, light or dark, and official themes such as Neon Coast that recolour the map too. Try them here: use the buttons or tap the tablet.</span><span lang="pt">Seis cores de interface, claro ou escuro, e temas oficiais como o Neon Coast, que pinta também o mapa. Experimenta aqui: usa os botões ou toca no tablet.</span></p>
         <div class="swatches" role="group" aria-label="Theme">
-          <button type="button" class="neon" data-theme="neon" aria-pressed="false">Neon Coast</button>
+          <button type="button" class="neon" data-theme="neon" aria-pressed="true">Neon Coast</button>
           <button type="button" class="swatch" style="--c:#2e9bff" data-theme="#2e9bff" aria-label="Blue" aria-pressed="false"></button>
           <button type="button" class="swatch" style="--c:#22c57a" data-theme="#22c57a" aria-label="Green" aria-pressed="false"></button>
           <button type="button" class="swatch" style="--c:#ff8a2a" data-theme="#ff8a2a" aria-label="Orange" aria-pressed="false"></button>
@@ -245,7 +245,7 @@
 </script>
 <script type="module">
   // Without WebGL the page stays as a normal page with the screenshots
-  import("./scene.js?v=2").catch(() => document.documentElement.classList.remove("gl"));
+  import("./scene.js?v=3").catch(() => document.documentElement.classList.remove("gl"));
 </script>
 </body>
 </html>

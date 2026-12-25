@@ -511,6 +511,21 @@ new MutationObserver(setLang).observe(document.documentElement, { attributes: tr
 /** Themes chapter: null = follow the page, "neon" or a colour = the visitor's choice. */
 addEventListener("lane-theme", e => { choice = e.detail; if (choice && choice !== "neon") colour = choice; wake(); });
 
+// The colours and themes drawn on the tablet's Themes screen (1280 × 800) work too: they press the matching button of the page.
+const HOT = [[24, 120, 354, 414, BLUE], [368, 120, 698, 414, "neon"],
+  ...[BLUE, "#22c57a", "#ff8a2a", "#ff4d5e", "#8f6bff", "#f5c400"].map((c, i) => [732 + i * 54, 334, 786 + i * 54, 394, c])];
+const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
+function themeAt(e) {
+  if (current !== "themes" || !tablet.visible || e.target.closest?.("a, button, .solid")) return null;
+  ray.setFromCamera(spot.set(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), camera);
+  const hit = ray.intersectObject(screen)[0];
+  if (!hit) return null;
+  const x = hit.uv.x * 1280, y = (1 - hit.uv.y) * 800, h = HOT.find(([x0, y0, x1, y1]) => x >= x0 && x < x1 && y >= y0 && y < y1);
+  return h && document.querySelector(`[data-theme="${h[4]}"]`);
+}
+document.querySelector("[data-pose=themes]").addEventListener("click", e => themeAt(e)?.click());   // on the section: iPhone ignores taps heard only by the window
+addEventListener("pointermove", e => { document.documentElement.style.cursor = themeAt(e) ? "pointer" : ""; }, { passive: true });
+
 /* ------------------------------------------------------------------ frame */
 
 const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
