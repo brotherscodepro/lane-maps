@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/poppins_700.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/three.core.min.js">
-  <link rel="stylesheet" href="home.css?v=1">
+  <link rel="stylesheet" href="home.css?v=2">
   <script src="lang.js"></script>
 </head>
 <body>
@@ -54,7 +54,7 @@
         </span>
         <a class="btn" href="#features"><span lang="en">Take it for a drive</span><span lang="pt">Dar uma volta</span></a>
         </div>
-      </div><img class="flat" lang="en" src="img/3d/home-en.webp?v=2" loading="lazy" width="1600" height="1000" alt="Lane Launcher home screen: speed and car on a blue lane, map with the route, music in the bottom bar"><img class="flat" lang="pt" src="img/3d/home-pt.webp?v=2" loading="lazy" width="1600" height="1000" alt="Ecrã Início do Lane Launcher: velocidade e carro numa faixa azul, mapa com a rota e música na barra de baixo">
+      </div><img class="flat" lang="en" src="img/3d/home-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Lane Launcher home screen: speed and car on a blue lane under the night sky, map with the route, weather and radio cards, music in the bottom bar"><img class="flat" lang="pt" src="img/3d/home-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Início do Lane Launcher: velocidade e carro numa faixa azul sob o céu da noite, mapa com a rota, cartões do tempo e da rádio e música na barra de baixo">
     </div>
   </section>
 
@@ -66,10 +66,26 @@
         <ul>
           <li><span lang="en">Your car on a lane in your colour, following the road ahead</span><span lang="pt">O teu carro numa faixa da tua cor, que segue a estrada à frente</span></li>
           <li><span lang="en">The map beside it, with the next turn and your arrival time</span><span lang="pt">O mapa ao lado, com a próxima manobra e a hora de chegada</span></li>
-          <li><span lang="en">Music, weather, time and every shortcut in one bar</span><span lang="pt">Música, meteorologia, horas e todos os atalhos numa só barra</span></li>
-          <li><span lang="en">Prefer panels? The classic Home is one tap away in Themes</span><span lang="pt">Preferes painéis? O Início clássico está a um toque, em Temas</span></li>
+          <li><span lang="en">Weather and radio on top of the map, one tap away</span><span lang="pt">O tempo e a rádio por cima do mapa, a um toque</span></li>
+          <li><span lang="en">Music, time and every shortcut in one bar</span><span lang="pt">Música, horas e todos os atalhos numa só barra</span></li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="chapter long sky" data-pose="sky">
+    <div class="pin">
+      <div class="copy">
+        <h2><span lang="en">The sky outside, on your screen</span><span lang="pt">O céu lá de fora, no teu ecrã</span></h2>
+        <p><span lang="en">Home follows the time of day and the weather where you are. Rain falls over the road, and your headlights come on at night.</span><span lang="pt">O Início acompanha a hora e o tempo que faz onde estás. A chuva cai sobre a estrada e, à noite, os faróis acendem-se.</span></p>
+        <div class="skies" role="group" aria-label="Sky">
+          <button type="button" data-sky="0" aria-pressed="true"><span lang="en">Day</span><span lang="pt">Dia</span></button>
+          <button type="button" data-sky="1" aria-pressed="false"><span lang="en">Sunset</span><span lang="pt">Pôr do sol</span></button>
+          <button type="button" data-sky="2" aria-pressed="false"><span lang="en">Night</span><span lang="pt">Noite</span></button>
+          <button type="button" data-sky="3" aria-pressed="false"><span lang="en">Rain</span><span lang="pt">Chuva</span></button>
+          <button type="button" data-sky="4" aria-pressed="false"><span lang="en">Snow</span><span lang="pt">Neve</span></button>
+        </div>
+      </div><img class="flat" lang="en" src="img/3d/home-day-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Home screen by day"><img class="flat" lang="pt" src="img/3d/home-day-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Início de dia">
     </div>
   </section>
 
@@ -93,7 +109,7 @@
           <li><span lang="en">Pick your icon on the map: arrows, cars, a van, even a motorbike</span><span lang="pt">Escolhe o teu ícone no mapa: setas, carros, carrinha e até mota</span></li>
           <li><span lang="en">Google Maps and Waze open with one tap</span><span lang="pt">O Google Maps e o Waze abrem com um toque</span></li>
         </ul>
-      </div><img class="flat" lang="en" src="img/3d/nav-en.webp" loading="lazy" width="1600" height="1000" alt="Navigation screen"><img class="flat" lang="pt" src="img/3d/nav-pt.webp" loading="lazy" width="1600" height="1000" alt="Ecrã Navegação">
+      </div><img class="flat" lang="en" src="img/3d/nav-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Navigation screen"><img class="flat" lang="pt" src="img/3d/nav-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Navegação">
     </div>
   </section>
 
@@ -103,10 +119,11 @@
         <h2><span lang="en">Your music, and radio from everywhere</span><span lang="pt">A tua música e rádios de todo o mundo</span></h2>
         <p><span lang="en">Control Spotify, YouTube Music or any other player with big buttons, or tune in to thousands of online stations.</span><span lang="pt">Controla o Spotify, o YouTube Music ou outro leitor com botões grandes, ou ouve milhares de rádios online.</span></p>
         <ul>
+          <li><span lang="en">Pick a station right on Home, over the map</span><span lang="pt">Escolhe a rádio no próprio Início, por cima do mapa</span></li>
           <li><span lang="en">Search stations and keep your favourites</span><span lang="pt">Procura rádios e guarda as favoritas</span></li>
           <li><span lang="en">Can resume the last song when the car starts</span><span lang="pt">Pode retomar a última música quando o carro liga</span></li>
         </ul>
-      </div><img class="flat" lang="en" src="img/3d/radio-en.webp" loading="lazy" width="1600" height="1000" alt="Radio screen"><img class="flat" lang="pt" src="img/3d/radio-pt.webp" loading="lazy" width="1600" height="1000" alt="Ecrã Rádio">
+      </div><img class="flat" lang="en" src="img/3d/radio-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Radio screen"><img class="flat" lang="pt" src="img/3d/radio-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Rádio">
     </div>
   </section>
 
@@ -114,7 +131,7 @@
     <div class="pin">
       <div class="copy">
         <h2><span lang="en">Park yours on the screen</span><span lang="pt">Estaciona o teu no ecrã</span></h2>
-        <p><span lang="en">Six models to choose from, or your own pictures. Pair an ELM327 Bluetooth adapter to see fuel, engine, battery and consumption.</span><span lang="pt">Seis modelos à escolha, ou as tuas próprias imagens. Emparelha um adaptador Bluetooth ELM327 para veres combustível, motor, bateria e consumo.</span></p>
+        <p><span lang="en">Six models to choose from, or your own pictures. When you start, your car turns on its headlights and says hello. Pair an ELM327 Bluetooth adapter to see fuel, engine, battery and consumption.</span><span lang="pt">Seis modelos à escolha, ou as tuas próprias imagens. Ao arrancar, o teu carro acende os faróis e dá-te as boas-vindas. Emparelha um adaptador Bluetooth ELM327 para veres combustível, motor, bateria e consumo.</span></p>
         <div class="cars" role="group" aria-label="Car">
           <button type="button" data-car="0" aria-pressed="true"><b>Ardena GT</b><small><span lang="en">Executive</span><span lang="pt">Executivo</span></small></button>
           <button type="button" data-car="1" aria-pressed="false"><b>Falx R</b><small><span lang="en">Sport</span><span lang="pt">Desportivo</span></small></button>
@@ -123,7 +140,7 @@
           <button type="button" data-car="4" aria-pressed="false"><b>Lumo</b><small><span lang="en">City car</span><span lang="pt">Citadino</span></small></button>
           <button type="button" data-car="5" aria-pressed="false"><b>Ardena Touring</b><small><span lang="en">Estate</span><span lang="pt">Carrinha</span></small></button>
         </div>
-      </div><img class="flat" lang="en" src="img/3d/car-en.webp" loading="lazy" width="1600" height="1000" alt="Car screen"><img class="flat" lang="pt" src="img/3d/car-pt.webp" loading="lazy" width="1600" height="1000" alt="Ecrã Carro">
+      </div><img class="flat" lang="en" src="img/3d/car-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Car screen"><img class="flat" lang="pt" src="img/3d/car-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Carro">
     </div>
   </section>
 
@@ -131,7 +148,7 @@
     <div class="pin">
       <div class="copy">
         <h2><span lang="en">Change the colour, change the trip</span><span lang="pt">Muda a cor, muda a viagem</span></h2>
-        <p><span lang="en">Six interface colours, light or dark, and official themes such as Neon Coast that recolour the map too. Try them here: use the buttons or tap the tablet.</span><span lang="pt">Seis cores de interface, claro ou escuro, e temas oficiais como o Neon Coast, que pinta também o mapa. Experimenta aqui: usa os botões ou toca no tablet.</span></p>
+        <p><span lang="en">Lane or Classic style on every screen, six colours, light or dark, and official themes such as Neon Coast that recolour the map too. Try them here: use the buttons or tap the tablet.</span><span lang="pt">Estilo Faixa ou Clássico em todos os ecrãs, seis cores, claro ou escuro, e temas oficiais como o Neon Coast, que pinta também o mapa. Experimenta aqui: usa os botões ou toca no tablet.</span></p>
         <div class="swatches" role="group" aria-label="Theme">
           <button type="button" class="neon" data-theme="neon" aria-pressed="true">Neon Coast</button>
           <button type="button" class="swatch" style="--c:#2e9bff" data-theme="#2e9bff" aria-label="Blue" aria-pressed="false"></button>
@@ -141,7 +158,7 @@
           <button type="button" class="swatch" style="--c:#8f6bff" data-theme="#8f6bff" aria-label="Purple" aria-pressed="false"></button>
           <button type="button" class="swatch" style="--c:#f5c400" data-theme="#f5c400" aria-label="Yellow" aria-pressed="false"></button>
         </div>
-      </div><img class="flat" lang="en" src="img/3d/themes-en.webp" loading="lazy" width="1600" height="1000" alt="Themes screen"><img class="flat" lang="pt" src="img/3d/themes-pt.webp" loading="lazy" width="1600" height="1000" alt="Ecrã Temas">
+      </div><img class="flat" lang="en" src="img/3d/themes-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Themes screen"><img class="flat" lang="pt" src="img/3d/themes-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Temas">
     </div>
   </section>
 
@@ -156,7 +173,7 @@
           <li><span lang="en">Opens by itself when the car starts</span><span lang="pt">Abre sozinho quando o carro liga</span></li>
           <li><span lang="en">16 languages</span><span lang="pt">16 idiomas</span></li>
         </ul>
-      </div><img class="flat" lang="en" src="img/3d/apps-en.webp" loading="lazy" width="1600" height="1000" alt="Apps screen"><img class="flat" lang="pt" src="img/3d/apps-pt.webp" loading="lazy" width="1600" height="1000" alt="Ecrã Apps">
+      </div><img class="flat" lang="en" src="img/3d/apps-en.webp?v=3" loading="lazy" width="1600" height="1000" alt="Apps screen"><img class="flat" lang="pt" src="img/3d/apps-pt.webp?v=3" loading="lazy" width="1600" height="1000" alt="Ecrã Apps">
     </div>
   </section>
 
@@ -231,13 +248,15 @@
     themes.forEach(t => t.setAttribute("aria-pressed", t === b));
     dispatchEvent(new CustomEvent("lane-theme", { detail: b.dataset.theme }));
   }));
-  // Car buttons: each car has its own stretch of the scroll
-  const garage = document.querySelector(".garage"), cars = document.querySelectorAll("[data-car]");
-  cars.forEach((b, i) => b.addEventListener("click", () => {
-    if (!document.documentElement.classList.contains("gl")) return;
-    const top = garage.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + (garage.offsetHeight - innerHeight) * i / (cars.length - 1), behavior: "smooth" });
-  }));
+  // Car and sky buttons: each one has its own stretch of the scroll
+  for (const [chapter, attr] of [[".garage", "data-car"], [".sky", "data-sky"]]) {
+    const el = document.querySelector(chapter), list = document.querySelectorAll(`[${attr}]`);
+    list.forEach((b, i) => b.addEventListener("click", () => {
+      if (!document.documentElement.classList.contains("gl")) return;
+      const top = el.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + (el.offsetHeight - innerHeight) * i / (list.length - 1), behavior: "smooth" });
+    }));
+  }
   // Headline words swing in one after the other
   document.querySelectorAll("h1 > span").forEach(s => {
     s.innerHTML = s.textContent.split(" ").map((w, i) => `<i style="--i:${i}">${w}</i>`).join(" ");
@@ -245,7 +264,7 @@
 </script>
 <script type="module">
   // Without WebGL the page stays as a normal page with the screenshots
-  import("./scene.js?v=3").catch(() => document.documentElement.classList.remove("gl"));
+  import("./scene.js?v=4").catch(() => document.documentElement.classList.remove("gl"));
 </script>
 </body>
 </html>

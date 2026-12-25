@@ -26,13 +26,15 @@ const G = {
   uAccent: { value: rgb(BLUE) }, uBend: { value: new THREE.Vector2() },
   uCar: { value: new THREE.Vector4(0, -60, 1, 0) },   // x, z, visible, brake
   uPulse: { value: new THREE.Vector4(0, 0, 0, 0) },   // x, z, strength
+  uSky: { value: new THREE.Vector4(0, 0, 0, 0) },     // day, sunset, rain, snow (all 0 = clear night)
 };
 const COMMON = `
-  uniform float uTime, uTravel, uNeon, uSpeed; uniform vec3 uAccent; uniform vec2 uBend; uniform vec4 uCar, uPulse;
+  uniform float uTime, uTravel, uNeon, uSpeed; uniform vec3 uAccent; uniform vec2 uBend; uniform vec4 uCar, uPulse, uSky;
   float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
     return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-  vec3 horizon(){ return mix(uAccent * .30 + vec3(.0,.012,.04), vec3(.86,.30,.40), uNeon); }
+  vec3 sky(vec3 night, vec3 day, vec3 dusk, vec3 rain, vec3 snow){ return night * max(0., 1. - dot(uSky, vec4(1.))) + day*uSky.x + dusk*uSky.y + rain*uSky.z + snow*uSky.w; }
+  vec3 horizon(){ return mix(sky(uAccent * .30 + vec3(.0,.012,.04), vec3(.38,.62,.82), vec3(.93,.47,.27), vec3(.085,.125,.18), vec3(.47,.55,.65)), vec3(.86,.30,.40), uNeon); }
   vec4 bend(vec4 p){ float d = max(0., -p.z); p.xy += uBend * d * d; return p; }
   float haze(float z){ return smoothstep(25., 175., -z); }
 `;
@@ -60,13 +62,17 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(400, 48, 32), mat(`
   varying vec3 vD;
   void main(){
     vec3 d = normalize(vD); float h = d.y, az = atan(d.x, -d.z);
-    vec3 night = mix(horizon(), vec3(.012,.035,.09), smoothstep(0., .16, h));
-    night = mix(night, vec3(.004,.010,.030), smoothstep(.12, .55, h));
+    float dark = clamp(1. - uSky.x - uSky.z - uSky.w - uSky.y*.7, 0., 1.);
+    vec3 night = mix(horizon(), sky(vec3(.012,.035,.09), vec3(.13,.38,.68), vec3(.55,.20,.32), vec3(.035,.055,.085), vec3(.30,.37,.47)), smoothstep(0., .16, h));
+    night = mix(night, sky(vec3(.004,.010,.030), vec3(.035,.16,.40), vec3(.10,.07,.24), vec3(.012,.020,.034), vec3(.16,.21,.29)), smoothstep(.12, .55, h));
+    night += vec3(1.,.55,.25) * uSky.y * .7 * exp(-length(vec2(az - .10, (h - .02)*1.6))*5.);
+    float cloud = smoothstep(.45, .85, noise(vec2(az*4. + uTime*.02, h*13.)) * .65 + noise(vec2(az*11. - uTime*.03, h*30.)) * .35) * smoothstep(.03, .12, h) * smoothstep(.75, .3, h);
+    night = mix(night, sky(night, vec3(.72,.84,.94), vec3(.98,.55,.45), vec3(.10,.13,.17), vec3(.50,.57,.66)), cloud * .6);
     float band = noise(vec2(az*3. + uTime*.03, h*4. - uTime*.02)) * noise(vec2(az*9. - uTime*.05, 2.));
-    night += uAccent * band * .30 * smoothstep(.05, .22, h) * smoothstep(.62, .25, h);
+    night += uAccent * band * .30 * smoothstep(.05, .22, h) * smoothstep(.62, .25, h) * dark;
     vec2 g = vec2(az*70., h*90.), id = floor(g); float s = hash(id);
     float star = step(.965, s) * smoothstep(.32, .0, length(fract(g) - .5)) * (.55 + .45*sin(uTime*(1.+s*2.) + s*90.));
-    night += star * smoothstep(.06, .3, h);
+    night += star * smoothstep(.06, .3, h) * dark;
     vec3 dusk = mix(vec3(1.,.56,.27), vec3(.84,.18,.50), smoothstep(0., .12, h));
     dusk = mix(dusk, vec3(.36,.07,.45), smoothstep(.10, .30, h));
     dusk = mix(dusk, vec3(.10,.024,.20), smoothstep(.26, .62, h)) + star * .5 * smoothstep(.25, .5, h);
@@ -86,9 +92,9 @@ for (const [z, height, seed, dark] of [[-300, 62, 3, .55], [-260, 40, 11, .2]]) 
       float x = vUv.x*26. + uSeed, r = noise(vec2(x, uSeed))*.55 + noise(vec2(x*2.7, uSeed))*.27 + noise(vec2(x*8., uSeed))*.08;
       r *= .45 + .9*smoothstep(.0, .22, abs(vUv.x - .5));
       if (vUv.y > r) discard;
-      vec3 c = mix(uAccent*.10 + vec3(.004,.012,.03), vec3(.20,.05,.32), uNeon);
+      vec3 c = mix(sky(uAccent*.10 + vec3(.004,.012,.03), vec3(.10,.24,.34), vec3(.24,.11,.20), vec3(.03,.045,.065), vec3(.36,.43,.52)), vec3(.20,.05,.32), uNeon);
       c = mix(c, horizon(), (1. - vUv.y/r) * .5 + uDark*.35);
-      c += (uAccent*.35*(1.-uNeon) + vec3(1.,.4,.5)*.5*uNeon) * smoothstep(.035, 0., r - vUv.y);
+      c += (uAccent*.35*(1.-uNeon)*max(0., 1. - dot(uSky, vec4(1.))) + vec3(1.,.4,.5)*.5*uNeon) * smoothstep(.035, 0., r - vUv.y);
       gl_FragColor = vec4(c, 1.);
     }`, { uniforms: { uSeed: { value: seed }, uDark: { value: dark } } }));
   m.position.set(0, height / 2 - 1, z);
@@ -102,13 +108,15 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(420, 300, 40, 150).rotateX
   void main(){
     float x = vP.x, s = vP.z - uTravel, ax = abs(x);
     float road = smoothstep(5.6, 5.4, ax);
-    vec3 dirt = mix(vec3(.008,.018,.040), vec3(.085,.022,.16), uNeon);
+    vec3 dirt = mix(sky(vec3(.008,.018,.040), vec3(.045,.13,.12), vec3(.11,.06,.10), vec3(.010,.018,.026), vec3(.42,.49,.58) + noise(vec2(x, s)*1.3)*.06), vec3(.085,.022,.16), uNeon);
     vec2 g = abs(fract(vec2(x, s) / 4. + .5) - .5) * 4.; vec2 a = fwidth(vec2(x, s));
     float grid = max(smoothstep(.03 + a.x, .03, g.x), smoothstep(.03 + a.y, .03, g.y));
     dirt += uAccent * grid * mix(.10, .75, uNeon);
-    vec3 tar = mix(vec3(.022,.034,.062), vec3(.07,.03,.12), uNeon) + noise(vec2(x, s)*22.)*.012;
+    vec3 tar = mix(sky(vec3(.022,.034,.062), vec3(.075,.10,.135), vec3(.075,.055,.085), vec3(.012,.020,.034), vec3(.15,.18,.22)), vec3(.07,.03,.12), uNeon) + noise(vec2(x, s)*22.)*.012;
     float far = -vP.z;
     tar += horizon() * .55 * smoothstep(20., 150., far) + uAccent*.05*exp(-ax*.7);
+    tar += uSky.z * (horizon()*1.1 + uAccent*.10) * smoothstep(.35, .8, noise(vec2(x*2.6, s*.35))) * smoothstep(0., 26., far + 8.);   // wet road
+    tar = mix(tar, vec3(.50,.57,.66), uSky.w * smoothstep(3.2, 5.4, ax + noise(vec2(x*2., s*.6))*1.2) * .8);                       // snow at the edges
     float dash = step(.5, fract(s / 9.));
     vec3 paint = vec3(0.);
     paint += vec3(.86,.92,1.) * line(ax - 1.75, .06) * dash;
@@ -183,7 +191,7 @@ for (const [map, n, neon, ratio] of [[pine, small ? 150 : 300, 0, .5], [palm, sm
       gl_Position = projectionMatrix * viewMatrix * bend(w); }`, `
     uniform sampler2D uMap;
     void main(){ float a = texture2D(uMap, vUv).a; a = clamp((a - .5) / max(fwidth(a), .001) + .5, 0., 1.); if (a < .02) discard;
-      vec3 c = mix(uAccent*.05 + vec3(.004,.010,.022), vec3(.07,.012,.12), uNeon) + uAccent*.10*vUv.y;
+      vec3 c = mix(sky(uAccent*.05 + vec3(.004,.010,.022), vec3(.02,.10,.09), vec3(.09,.045,.09), vec3(.008,.014,.022), mix(vec3(.10,.17,.20), vec3(.62,.69,.77), smoothstep(.2, 1., vUv.y))), vec3(.07,.012,.12), uNeon) + uAccent*.10*vUv.y;
       gl_FragColor = vec4(mix(c, horizon(), haze(vZ)*.85), a); }`,
     { side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { uMap: { value: map }, uKind: { value: neon }, uRatio: { value: ratio } } });
 
@@ -196,6 +204,16 @@ flock(small ? 70 : 150, box, () => { const a = rnd() * PI, r = 5 + rnd() * 13; r
   void main(){ float z = mod(-seat.y + uTravel*(1.4 + seat.w), 160.) - 145.; vZ = z; vUv = uv; vR = position.z + .5;
     gl_Position = projectionMatrix * viewMatrix * vec4(seat.xz + position.xy*.022, z + position.z*(.3 + 7.*uSpeed), 1.).xyzw; }`, `
   void main(){ gl_FragColor = vec4((uAccent + .25) * vR * min(1., uSpeed*.8) * smoothstep(-145., -90., vZ) * .8, 1.); }`, GLOW);
+
+const rain = flock(small ? 260 : 620, box, () => [(rnd() - .5) * 26, rnd() * 9, 6 - rnd() ** 1.5 * 38, rnd()], `
+  void main(){ vR = position.y + .5; vZ = seat.w; vUv = uv; vec3 p = vec3(seat.x, mod(seat.y - uTime*(10. + 5.*seat.w), 9.), seat.z);
+    p += vec3(position.x*.011 + position.y*.05, position.y*(.45 + .4*seat.w), position.z*.011); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`, `
+  void main(){ gl_FragColor = vec4(vec3(.62,.74,.92) * vR * (.22 + .30*vZ) * uSky.z, 1.); }`, GLOW);
+const snow = flock(small ? 240 : 560, new THREE.PlaneGeometry(1, 1), () => [(rnd() - .5) * 24, rnd() * 8, 6 - rnd() ** 1.4 * 28, rnd()], `
+  void main(){ vR = seat.w; vZ = 0.; vUv = uv; vec4 p = vec4(seat.x + sin(uTime*(.5 + seat.w) + seat.y*9.)*.35, mod(seat.y - uTime*(.55 + .6*seat.w), 8.), seat.z, 1.);
+    p = viewMatrix * p; p.xy += position.xy * (.05 + .06*seat.w); gl_Position = projectionMatrix * p; }`, `
+  void main(){ float a = smoothstep(.5, .12, length(vUv - .5)); gl_FragColor = vec4(vec3(1.), a * (.45 + .5*vR) * uSky.w); }`, { transparent: true, depthWrite: false });
+rain.renderOrder = snow.renderOrder = 50;
 
 /* ------------------------------------------------------------------ tablet */
 
@@ -227,29 +245,32 @@ const LAYER_VS = `varying vec2 vQ; void main(){ vQ = position.xy; gl_Position = 
 // The Home screen in two pictures: the road and map at the back, and what floats over them (transparent).
 // Each floating piece: x0, y0, x1, y1 on a 1280 × 800 screen, corner (0 = no card, only its outline), depth, flight direction
 const PIECES = [
-  [30, 40, 270, 212, 0, .45, [-5, 3, 3]], [104, 454, 376, 658, 0, .7, [-3, -2, 6]], [590, 28, 970, 110, 24, .62, [2, 5, 3]],
-  [988, 28, 1184, 88, 30, .85, [5, 4, 4]], [1196, 28, 1252, 84, 28, 1.1, [7, 3, 4]], [0, 720, 1280, 800, 30, .5, [0, -5, 5]],
+  [30, 50, 272, 212, 0, .45, [-5, 3, 3]], [104, 454, 376, 658, 0, .7, [-3, -2, 6]], [590, 28, 950, 110, 24, .62, [2, 5, 3]],
+  [984, 28, 1184, 88, 28, .85, [5, 4, 4]], [1196, 28, 1252, 84, 28, 1.1, [7, 3, 4]], [590, 626, 880, 702, 24, .75, [2, -5, 5]],
+  [892, 626, 1148, 702, 24, 1, [6, -4, 5]], [0, 720, 1280, 800, 30, .5, [0, -5, 5]],
 ];
-const homeBack = { value: null }, homeTop = { value: null };
+const homeBack = { value: null }, homeTop = { value: null };                         // what is showing…
+const nextBack = { value: null }, nextTop = { value: null }, uTurn = { value: 1 };   // …and what it is turning into
 const base = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), mat(LAYER_VS, TINT + `
-  varying vec2 vQ; uniform sampler2D uMap; uniform float uFade;
+  varying vec2 vQ; uniform sampler2D uMap, uNext; uniform float uFade, uTurn;
   void main(){ vec2 u = vQ / vec2(3.2, 2.) + .5; float a = smoothstep(.004, -.004, rbox(vQ, vec2(1.6,1.), .06));
-    vec3 c = texture2D(uMap, u).rgb; c = tint(c, smoothstep(.25, .45, c.b - c.r));     // only the lane and the route change colour
-    gl_FragColor = vec4(c, a * uFade); }`, { transparent: true, uniforms: { uMap: homeBack, uFade, uTint } }));
+    vec3 c = mix(texture2D(uMap, u).rgb, texture2D(uNext, u).rgb, uTurn);
+    c = tint(c, smoothstep(.25, .45, c.b - c.r) * (1. - step(.55, u.y) * smoothstep(.45, .40, u.x)));     // the lane and the route change colour, the sky does not
+    gl_FragColor = vec4(c, a * uFade); }`, { transparent: true, uniforms: { uMap: homeBack, uNext: nextBack, uTurn, uFade, uTint } }));
 base.position.z = .056;
 tablet.add(base);
 const layers = PIECES.map(([x0, y0, x1, y1, r, depth, from]) => {
   const w = (x1 - x0) / 400, h = (y1 - y0) / 400;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w + .12, h + .12), mat(LAYER_VS, TINT + `
-    varying vec2 vQ; uniform sampler2D uMap; uniform vec4 uRect; uniform vec2 uHalf; uniform float uFade, uA, uR, uLift;
+    varying vec2 vQ; uniform sampler2D uMap, uNext; uniform vec4 uRect; uniform vec2 uHalf; uniform float uFade, uA, uR, uLift, uTurn;
     void main(){
       float d = rbox(vQ, uHalf, uR), a = smoothstep(.004, -.004, d), card = step(.001, uR);
-      vec4 t = texture2D(uMap, mix(uRect.xy, uRect.zw, vQ / uHalf * .5 + .5));         // premultiplied, so edges stay clean
+      vec2 u = mix(uRect.xy, uRect.zw, vQ / uHalf * .5 + .5); vec4 t = mix(texture2D(uMap, u), texture2D(uNext, u), uTurn);   // premultiplied, so edges stay clean
       vec3 c = t.rgb / max(t.a, .001); c = tint(c, smoothstep(.25, .45, c.b - c.r));
       float glow = exp(-max(d, 0.)*48.) * (1. - a) * .75 * card * uLift;
       gl_FragColor = vec4(mix(uAccent, c, a), max(a * t.a, glow) * uFade * uA); }`, {
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uMap: homeTop, uFade, uTint, uA: { value: 1 }, uLift: { value: 0 }, uR: { value: r / 400 }, uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
+    uniforms: { uMap: homeTop, uNext: nextTop, uTurn, uFade, uTint, uA: { value: 1 }, uLift: { value: 0 }, uR: { value: r / 400 }, uHalf: { value: new THREE.Vector2(w / 2, h / 2) },
       uRect: { value: new THREE.Vector4(x0 / 1280, 1 - y1 / 800, x1 / 1280, 1 - y0 / 800) } },
   }));
   m.userData = { x: (x0 + x1) / 800 - 1.6, y: 1 - (y0 + y1) / 800, depth, from };
@@ -258,12 +279,12 @@ const layers = PIECES.map(([x0, y0, x1, y1, r, depth, from]) => {
   return m;
 });
 const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), mat(LAYER_VS, TINT + `
-  varying vec2 vQ; uniform sampler2D uA, uB; uniform float uFade, uMix, uShow;
+  varying vec2 vQ; uniform sampler2D uA, uB; uniform float uFade, uMix, uShow, uSoft;
   void main(){ vec2 u = vQ / vec2(3.2, 2.) + .5; float a = smoothstep(.004, -.004, rbox(vQ, vec2(1.6,1.), .06));
-    float e = u.x*.7 + (1.-u.y)*.3, cut = uMix*1.3 - .15, k = smoothstep(cut, cut - .02, e);
+    float e = u.x*.7 + (1.-u.y)*.3, cut = uMix*1.3 - .15, k = mix(smoothstep(cut, cut - .02, e), uMix, uSoft);
     vec3 c = tint(mix(texture2D(uA, u).rgb, texture2D(uB, u).rgb, k), 1.);
-    c += uAccent * smoothstep(.09, 0., abs(e - cut)) * step(.001, uMix) * step(uMix, .999);
-    gl_FragColor = vec4(c, a * uFade * uShow); }`, { transparent: true, depthWrite: false, uniforms: { uA: { value: null }, uB: { value: null }, uMix: { value: 0 }, uShow: { value: 0 }, uFade, uTint } }));
+    c += uAccent * smoothstep(.09, 0., abs(e - cut)) * step(.001, uMix) * step(uMix, .999) * (1. - uSoft);
+    gl_FragColor = vec4(c, a * uFade * uShow); }`, { transparent: true, depthWrite: false, uniforms: { uA: { value: null }, uB: { value: null }, uMix: { value: 0 }, uShow: { value: 0 }, uSoft: { value: 0 }, uFade, uTint } }));
 screen.position.z = .064; screen.renderOrder = 30;
 const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2), mat(LAYER_VS, `
   varying vec2 vQ; uniform float uFade, uSlide;
@@ -441,12 +462,16 @@ const TURN = PI * 2;
 let tall = false, fit = 1;
 // c = camera, l = look at, t = tablet, r = its rotation, s = scale, a = alpha, x = exploded, k = our car (x, z), n = neon
 const POSE = {
-  c: [0, 2.2, 8.5], l: [0, 2, 0], t: [2.05, 2.3, 0], r: [0, 0, 0], s: 1, a: 1, x: 0, k: [0, -70], city: 0, eq: 0, plat: 0, wheel: 0, n: 0, spd: 1,
+  c: [0, 2.2, 8.5], l: [0, 2, 0], t: [2.05, 2.3, 0], r: [0, 0, 0], s: 1, a: 1, x: 0, k: [0, -70], city: 0, eq: 0, plat: 0, wheel: 0, n: 0, spd: 1, sky: [0, 0, 0, 0],
 };
 const side = (x, y, z = 0) => tall ? [0, y + .75, z] : [x, y, z];
+// The sky chapter goes through these; the numbers are the weights in uSky
+const SKIES = ["day", "dusk", "night", "rain", "snow"], WEIGHT = { day: [1, 0, 0, 0], dusk: [0, 1, 0, 0], night: [0, 0, 0, 0], rain: [0, 0, 1, 0], snow: [0, 0, 0, 1] };
+const skyAt = h => { const u = h * 4, i = min(3, floor(u)), t = smooth(.35, .65, u - i); return WEIGHT[SKIES[i]].map((v, k) => lerp(v, WEIGHT[SKIES[i + 1]][k], t)); };
 const poses = {
   hero: h => ({ t: side(2.2, 2.3), r: [-.05, -.42 + h * .2, .015], x: .16, s: tall ? 1 : 1.14, k: [0, -70] }),
   panel: h => ({ t: tall ? [.42, 3.1, -.3] : [2.2, 2.25, -.3], r: [.14, lerp(-.92, -.5, h), .03], x: 1.1 * smooth(-.1, .35, h), s: tall ? .86 : 1.02, k: [0, -70], spd: .5 }),
+  sky: h => ({ t: side(2.2, 2.35), r: [.02, -.34 + h * .5, .01], s: tall ? 1 : 1.12, x: .22, k: [0, -70], spd: .8, sky: skyAt(h) }),
   // the car on the tablet lands exactly over the car on the road, then the tablet fades away
   drive: h => ({
     c: [0, 2.35, 8.5], l: [0, tall ? 1.1 : 2, -6], t: h < .2 ? [fit, 2.35 - .035 * fit, 8.5 - (tall ? 2.38 : 2.045) * fit] : [0, -5, -2], a: 1 - smooth(0, .1, h), k: [sin(h * 9) * .12, tall ? .2 : 1.4], spd: 1.3 + h,
@@ -460,7 +485,7 @@ const poses = {
   screens: h => ({ c: [0, 2.3, 8.8], l: [0, tall ? 1.7 : 2.1, 0], t: [2, 11, -3], r: [0, TURN * 3, 0], wheel: smooth(0, .1, h), roll: -h * TURN * .875, spd: .4 }),
   go: h => ({ c: [0, 2.35, 8.5], l: [0, 2.35, -6], t: [0, 11, -3], r: [0, TURN * 3, 0], k: [0, lerp(1.6, -60, h ** 2)], spd: 1 + h * 1.6 }),
 };
-const SCREEN = { city: "nav", music: "radio", garage: "car", themes: "themes" };
+const SCREEN = { city: "nav", music: h => h < .45 ? "picker" : "radio", garage: "car", themes: "themes" };
 const mixv = (a, b, t) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], t)) : lerp(a, b, t);
 const full = (id, h) => ({ pick: 0, roll: 0, trip: 0, ...POSE, ...poses[id](h) });
 
@@ -483,28 +508,37 @@ function resize() {
 }
 let dprCap = 2;
 
-function use(name) { return texture(`img/3d/${name}-${lang}.webp?v=2`); }   // raise v when a screenshot changes: browsers keep them for days
+function use(name) { return texture(`img/3d/${name}-${lang}.webp?v=3`); }   // raise v when a screenshot changes: browsers keep them for days
 function setLang() {
   const l = document.documentElement.lang === "pt" ? "pt" : "en";
   if (l === lang) return;
   lang = l;
-  const back = texture("img/3d/home-back.webp"), top = texture(`img/3d/home-top-${l}.webp`, true);
-  const show = () => {
-    if (lang !== l) return;
-    if (!back.ready || !top.ready) return void setTimeout(show, 60);
-    homeBack.value = back; homeTop.value = top; wake();
-  };
-  show();
+  sky = ""; showSky("night");
   current = ""; screen.material.uniforms.uA.value = null;
   if (warm) loadRest();
   wake();
+}
+// The Home screen under a given sky: one background for every language, and what floats over it
+let sky = "", turn = 1;
+function skyTextures(name) { return [texture(`img/3d/home-back-${name}.webp?v=3`), texture(`img/3d/home-top-${name}-${lang}.webp?v=3`, true)]; }
+function showSky(name) {
+  if (sky === name) return;
+  const [back, top] = skyTextures(name);
+  if (!back.ready || !top.ready) return;
+  const first = !sky || still;
+  if (!first && turn < .999) return;                // one change at a time
+  const gone = [homeBack.value, homeTop.value, nextBack.value, nextTop.value];
+  homeBack.value = first ? back : nextBack.value; homeTop.value = first ? top : nextTop.value;
+  nextBack.value = back; nextTop.value = top; turn = first ? 1 : 0; sky = name;
+  // phones have little graphics memory: keep only the two skies on screen there (the others are sent again when needed)
+  for (const t of gone) if (t && ![homeBack, homeTop, nextBack, nextTop].some(u => u.value === t)) t.dispose();
 }
 let warm = false;
 function loadRest() {
   warm = true;
   panes.forEach(p => p.userData.u.uMap.value = use(p.userData.name));
   cars.forEach((m, i) => m.userData.u.uMap.value = texture(`img/3d/car-${FLEET[i]}.webp`));
-  use("radio");
+  use("radio"); use("picker"); SKIES.forEach(skyTextures);
 }
 new MutationObserver(setLang).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
@@ -512,8 +546,8 @@ new MutationObserver(setLang).observe(document.documentElement, { attributes: tr
 addEventListener("lane-theme", e => { choice = e.detail; if (choice && choice !== "neon") colour = choice; wake(); });
 
 // The colours and themes drawn on the tablet's Themes screen (1280 × 800) work too: they press the matching button of the page.
-const HOT = [[24, 120, 354, 414, BLUE], [368, 120, 698, 414, "neon"],
-  ...[BLUE, "#22c57a", "#ff8a2a", "#ff4d5e", "#8f6bff", "#f5c400"].map((c, i) => [732 + i * 54, 334, 786 + i * 54, 394, c])];
+const HOT = [[24, 64, 354, 358, BLUE], [368, 64, 698, 358, "neon"],
+  ...[BLUE, "#22c57a", "#ff8a2a", "#ff4d5e", "#8f6bff", "#f5c400"].map((c, i) => [732 + i * 54, 277, 786 + i * 54, 337, c])];
 const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
 function themeAt(e) {
   if (current !== "themes" || !tablet.visible || e.target.closest?.("a, button, .solid")) return null;
@@ -532,7 +566,10 @@ const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", e => { pointer.x = e.clientX / W * 2 - 1; pointer.y = e.clientY / H * 2 - 1; });
 
 const hud = document.getElementById("speed");
-const pickers = document.querySelectorAll("[data-car]");
+const pickers = document.querySelectorAll("[data-car]"), skyPickers = document.querySelectorAll("[data-sky]");
+const press = (list, n) => list.forEach((b, i) => { if ((b.getAttribute("aria-pressed") === "true") !== (i === n)) b.setAttribute("aria-pressed", i === n); });
+const HELLO = 3.4;
+let hello = still ? HELLO : 0, patience = 0;
 let at = -1, vel = 0, brake = 0, neon = 0, intro = still ? 9 : 0, wipe = 1, last = 0, tint = 0, slow = 0, lastCss = "";
 const accent = rgb(BLUE), goal = new THREE.Vector3();
 
@@ -582,16 +619,27 @@ function draw(now) {
   const kick = camera.fov + boost * 9; camera.projectionMatrix.makePerspective(...lens(kick)); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 
   /* tablet */
-  if (homeTop.value) intro += dt;
+  G.uSky.value.set(...p.sky); rain.visible = p.sky[2] > .02; snow.visible = p.sky[3] > .02;
+  const stage = go < .5 ? c.id === "sky" ? Math.round(hold * 4) : 2 : chapters[i + 1].id === "sky" ? 0 : 2;
+  if (lang) showSky(SKIES[stage]);
+  turn = min(1, turn + dt * 2.2); uTurn.value = turn;
+  if (c.id === "sky") press(skyPickers, stage);
+  // First the car says hello, as in the app: lights off, lights on and greeting, and only then Home. Scrolling skips it.
+  if (homeTop.value) {
+    const [off, on] = [use("intro1"), use("intro2")];
+    if (at > .3) hello = HELLO;
+    if (off.ready && on.ready) hello += dt; else if ((patience += dt) > 1.5) hello = HELLO;
+    if (hello >= HELLO) intro += dt;
+  }
   const s = p.s * fit, bob = still ? 0 : sin(T * .9) * .035;
   tablet.visible = p.a > .01 && p.t[1] < 10 && homeTop.value != null;
   tablet.position.set(p.t[0], p.t[1] + bob, p.t[2]); tablet.scale.setScalar(s);
   tablet.rotation.set(p.r[0] + pointer.sy * .10, p.r[1] + pointer.sx * .16 + (still ? 0 : sin(T * .6) * .02), p.r[2]);
-  uFade.value = p.a * smooth(0, .5, intro);
+  uFade.value = p.a * max(smooth(0, .7, hello < HELLO ? hello : 0), hello < HELLO ? 0 : patience > 1.5 || still ? smooth(0, .5, intro) : 1);
   shell.material.depthWrite = base.material.depthWrite = p.a > .995;     // while it fades, what is behind shows through
   glass.material.uniforms.uSlide.value = sin(p.r[1]) * 1.6 + pointer.sx * .6;
 
-  const want = SCREEN[go < .5 ? c.id : chapters[i + 1].id] || "home";
+  const pick = SCREEN[go < .5 ? c.id : chapters[i + 1].id] || "home", want = typeof pick === "function" ? pick(go < .5 ? hold : 0) : pick;
   if (want !== current) {
     const u = screen.material.uniforms;
     const t = use(want);
@@ -601,6 +649,10 @@ function draw(now) {
   screen.material.uniforms.uMix.value = wipe;
   const flat = p.x < .02, home = current === "home" || !current;
   screen.material.uniforms.uShow.value = home && (wipe >= 1 || !flat) ? 0 : 1;
+  const greet = screen.material.uniforms, greeting = home && hello > 0 && intro < .5 && !still && patience <= 1.5;
+  greet.uSoft.value = greeting ? 1 : 0;
+  if (greeting) { greet.uA.value = use("intro1"); greet.uB.value = use("intro2"); greet.uMix.value = smooth(1.1, 1.35, hello); greet.uShow.value = 1 - smooth(0, .5, intro); }
+  else if (greet.uB.value === use("intro2")) { greet.uA.value = greet.uB.value = use("home"); use("intro1").dispose(); use("intro2").dispose(); }
   layers.forEach((m, n) => {
     const d = m.userData, t = clamp((intro - .15 - n * .13) / 1.15), e = 1 - (1 - t) ** 4, off = 1 - e, breathe = still ? 0 : sin(T * 1.1 + n * 1.7) * .03 * p.x;
     m.visible = home;
@@ -634,7 +686,7 @@ function draw(now) {
       const a = (n - pick) / FLEET.length * TURN, z = cos(a);
       m.position.set(sin(a) * 5.2, .02, (z - 1) * 4.2); m.userData.u.uDim.value = smooth(.55, 1, z) * .9 + .1; m.renderOrder = 20 + z * 10; m.visible = z > -.6 && !!m.userData.u.uMap.value?.ready;
     });
-    pickers.forEach((b, n) => { const on = n === near; if ((b.getAttribute("aria-pressed") === "true") !== on) b.setAttribute("aria-pressed", on); });
+    press(pickers, near);
   }
   const driving = c.id === "drive" ? hold : -1;
   signs.forEach((g, n) => { const u = (driving - [.12, .5][n]) / .42; g.visible = u > 0 && u < 1; const z = lerp(-120, 12, clamp(u)); g.position.set(G.uBend.value.x * z * z * (z < 0), G.uBend.value.y * z * z * (z < 0), z); });
