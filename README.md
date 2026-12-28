@@ -14,6 +14,10 @@ A página inicial é uma cena 3D (WebGL, com o three.js guardado em `site/lib/`,
 Depois de mudar `home.css` ou `scene.js`, sobe o `?v=` em `index.html` e limpa a cache da CDN no hPanel.
 Para mudar textos edita `site/index.html` (cada frase tem uma versão `lang="en"` e outra `lang="pt"`).
 
+## Preços das portagens
+
+`tolls/pt.json` é a tabela de preços que a app vai buscar. Muda todos os anos em janeiro: ver [tolls/README.md](tolls/README.md).
+
 ## Pacotes de mapas offline (já não usados pela app)
 
 Pacotes por país/região gerados automaticamente a partir do OpenStreetMap, para o launcher
